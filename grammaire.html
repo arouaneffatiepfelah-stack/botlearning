@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GrammaMagiK - Grammaire Française</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Comic Neue', cursive;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      animation: bgPulse 12s infinite alternate;
+    }
+    @keyframes bgPulse {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .container {
+      width: 90%; max-width: 500px; margin: 20px auto;
+      background: white; border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      overflow: hidden;
+      animation: floatIn 1.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    @keyframes floatIn {
+      0% { transform: translateY(80px); opacity: 0; }
+      60% { transform: translateY(-12px); }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .header {
+      background: linear-gradient(45deg, #4a90e2, #50c9c3);
+      color: white; text-align: center; padding: 22px;
+      position: relative;
+    }
+    .header h1 {
+      font-size: 1.9em; text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+      animation: titleGlow 2.5s infinite alternate;
+    }
+    @keyframes titleGlow {
+      0% { text-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+      100% { text-shadow: 0 3px 18px rgba(255,255,255,0.7); }
+    }
+
+    .stars {
+      position: absolute; top: 12px; right: 18px; font-size: 1.6em;
+      animation: twinkle 1.8s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.3) rotate(12deg); opacity: 1; }
+    }
+
+    .chat-box {
+      height: 400px; padding: 20px; overflow-y: auto;
+      background: #f8f9fa; display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      padding: 14px 20px; border-radius: 22px; max-width: 78%;
+      line-height: 1.6; word-wrap: break-word;
+      animation: msgPop 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      white-space: pre-wrap;
+    }
+    @keyframes msgPop {
+      0% { transform: scale(0.3) translateY(30px); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .bot { background: #e8f5e9; align-self: flex-start; border-bottom-left-radius: 6px; color: #2e7d32; }
+    .user { background: #fff3e0; align-self: flex-end; border-bottom-right-radius: 6px; color: #d84315; }
+
+    .input-area {
+      display: flex; padding: 16px; background: white; border-top: 1px solid #eee; gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #userInput {
+      flex: 1; max-width: 320px; padding: 14px 20px; border: 2.5px solid #4a90e2;
+      border-radius: 28px; font-size: 1.05em; outline: none;
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      text-align: center;
+    }
+    #userInput:focus {
+      border-color: #50c9c3; box-shadow: 0 0 18px rgba(80,201,195,0.45); transform: scale(1.02);
+    }
+
+    /* BOUTON FLEUR SVG */
+    #sendBtn {
+      background: linear-gradient(45deg, #4a90e2, #50c9c3);
+      border: none;
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(74,144,226,0.45);
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    #sendBtn svg {
+      width: 32px; height: 32px;
+      fill: white;
+      transition: transform 0.3s ease;
+    }
+
+    #sendBtn:hover svg {
+      transform: scale(1.2) rotate(15deg);
+    }
+
+    #sendBtn::before {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 0; height: 0; background: rgba(255,255,255,0.4);
+      border-radius: 50%; transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    #sendBtn:active::before {
+      width: 300px; height: 300px;
+    }
+
+    #sendBtn:hover {
+      background: linear-gradient(45deg, #50c9c3, #96e6b3);
+      transform: translateY(-5px) scale(1.15);
+      box-shadow: 0 14px 30px rgba(80,201,195,0.6);
+    }
+
+    .score {
+      position: absolute; top: 82px; right: 22px;
+      background: #66bb6a; color: white; padding: 9px 16px;
+      border-radius: 22px; font-weight: bold; font-size: 1em;
+      box-shadow: 0 4px 12px rgba(102,187,106,0.4);
+      animation: scorePulse 2.2s infinite;
+    }
+    @keyframes scorePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .quiz-btn {
+      background: linear-gradient(45deg, #7b1fa2, #9c27b0);
+      color: white;
+      border: none;
+      padding: 17px 34px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border-radius: 38px;
+      cursor: pointer;
+      align-self: center;
+      margin: 22px auto;
+      min-width: 260px;
+      width: 80%;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 9px 24px rgba(123,31,162,0.55);
+      transition: all 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+      animation: btnPulse 2s infinite;
+      will-change: transform;
+      user-select: none;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .quiz-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: rgba(255,255,255,0.3);
+      transform: skewX(-22deg);
+      transition: left 0.7s ease;
+      z-index: 0;
+    }
+
+    .quiz-btn span {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      text-align: center;
+    }
+
+    .quiz-btn:hover::before {
+      left: 100%;
+    }
+
+    .quiz-btn:hover {
+      transform: translateY(-7px) scale(1.12);
+      box-shadow: 0 18px 36px rgba(123,31,162,0.7);
+    }
+
+    .quiz-btn:active {
+      transform: translateY(-3px) scale(1.06);
+      transition: transform 0.15s;
+    }
+
+    .quiz-btn.clicked {
+      animation: clickBounce 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    @keyframes clickBounce {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.18); }
+      70% { transform: translateY(3px) scale(0.94); }
+      100% { transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>GrammaMagiK</h1>
+      <div class="stars">Sparkles</div>
+      <div class="score" id="score">0 étoile</div>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Écris ici..." autocomplete="off" />
+      <button id="sendBtn">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- SONS -->
+  <audio id="soundStart" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjV..."></audio>
+  <audio id="soundCorrect" src="data:audio/wav;base64,UklGRiQCAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0..."></audio>
+  <audio id="soundWrong" src="data:audio/wav;base64,UklGRhQBAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0..."></audio>
+  <audio id="soundWin" src="data:audio/wav;base64,UklGRpQFAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0..."></audio>
+
+  <script>
+    const sounds = {
+      start: document.getElementById('soundStart'),
+      correct: () => { const s = document.getElementById('soundCorrect'); s.currentTime = 0; s.play(); },
+      wrong: () => { const s = document.getElementById('soundWrong'); s.currentTime = 0; s.play(); },
+      win: () => { const s = document.getElementById('soundWin'); s.currentTime = 0; s.play(); }
+    };
+
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const scoreDisplay = document.getElementById('score');
+
+    let userLevel = null;
+    let score = 0;
+    let inQuiz = false;
+    let currentQ = 0;
+    let quizScore = 0;
+
+    const cours = {
+      1: [
+        "Niveau 1 : Les articles (le, la, l’, les)",
+        "Exemple : <strong>Le</strong> garçon, <strong>la</strong> fille, <strong>l’</strong>école, <strong>les</strong> amis"
+      ],
+      2: [
+        "Niveau 2 : Les adjectifs (accord en genre et nombre)",
+        "Exemple : Une <strong>grande</strong> maison, des <strong>grands</strong> arbres"
+      ],
+      3: [
+        "Niveau 3 : Les pronoms (je, tu, il, elle, nous, vous, ils, elles)",
+        "Exemple : <strong>Elle</strong> mange, <strong>Ils</strong> jouent"
+      ],
+      4: [
+        "Niveau 4 : Les temps (présent, passé composé, imparfait)",
+        "Exemple : <strong>Je mange</strong> (présent), <strong>J’ai mangé</strong> (passé composé)"
+      ],
+      5: [
+        "Niveau 5 : Le subjonctif présent",
+        "Utilisé après : <strong>il faut que</strong>, <strong>je veux que</strong>, <strong>avant que</strong>, etc.",
+        "Exemple : <strong>Il faut que tu</strong> <strong>ailles</strong> au marché",
+        "Règle : que + sujet + subjonctif"
+      ]
+    };
+
+    const quiz = {
+      1: [
+        {q: "____ chien (masc. sing.)", a: "le"},
+        {q: "____ fille (fém. sing.)", a: "la"},
+        {q: "____ école (fém. devant voyelle)", a: "l’"},
+        {q: "____ enfants (pluriel)", a: "les"},
+        {q: "____ amie (fém. sing.)", a: "l’"}
+      ],
+      2: [
+        {q: "Un garçon ____ (grand)", a: "grand"},
+        {q: "Une fille ____ (petite)", a: "petite"},
+        {q: "Des maisons ____ (belles)", a: "belles"},
+        {q: "Des amis ____ (gentils)", a: "gentils"},
+        {q: "Un livre ____ (intéressant)", a: "intéressant"}
+      ],
+      3: [
+        {q: "____ mange (1re pers. sing.)", a: "je"},
+        {q: "____ joues (2e pers. sing.)", a: "tu"},
+        {q: "____ vont (3e pers. plur.)", a: "ils"},
+        {q: "____ sommes (1re pers. plur.)", a: "nous"},
+        {q: "____ est (3e pers. sing. fém.)", a: "elle"}
+      ],
+      4: [
+        {q: "Hier, je ____ (finir)", a: "finissais"},
+        {q: "J’____ mangé (passé composé)", a: "ai"},
+        {q: "Demain, nous ____ (aller)", a: "irons"},
+        {q: "Elle ____ (chanter) hier", a: "chantait"},
+        {q: "Vous ____ (avoir) fini", a: "avez"}
+      ],
+      5: [
+        {q: "Il faut que tu ____ (être)", a: "sois"},
+        {q: "Je veux que nous ____ (finir)", a: "finissions"},
+        {q: "Avant que tu ____ (partir)", a: "partes"},
+        {q: "Il faut qu’il ____ (faire) ses devoirs", a: "fasse"},
+        {q: "Je doute que vous ____ (venir)", a: "veniez"}
+      ]
+    };
+
+    function addMessage(text, type = "bot") {
+      const msg = document.createElement('div');
+      msg.className = `message ${type}`;
+      msg.innerHTML = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function updateScore() {
+      scoreDisplay.textContent = `${score} étoile${score > 1 ? 's' : ''}`;
+    }
+
+    function createQuizButton(text, callback) {
+      const btn = document.createElement('button');
+      btn.className = "quiz-btn";
+      btn.innerHTML = `<span>${text}</span>`;
+
+      btn.onclick = () => {
+        btn.classList.add('clicked');
+        sounds.correct();
+        setTimeout(() => {
+          btn.remove();
+          callback();
+        }, 600);
+      };
+
+      chatBox.appendChild(btn);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function startCours() {
+      sounds.start.play();
+      addMessage(`Apprenons la <strong>grammaire niveau ${userLevel}</strong> ! Book`, "bot");
+      cours[userLevel].forEach((line, i) => {
+        setTimeout(() => addMessage(line, "bot"), i * 2300);
+      });
+
+      setTimeout(() => {
+        createQuizButton("Lancer le Quiz ! Trophy", startQuiz);
+      }, cours[userLevel].length * 2300 + 1400);
+    }
+
+    function startQuiz() {
+      inQuiz = true; currentQ = 0; quizScore = 0;
+      addMessage("Quiz Grammaire ! 5 questions Sparkles", "bot");
+      setTimeout(askQuizQuestion, 1600);
+    }
+
+    function askQuizQuestion() {
+      if (currentQ >= 5) { endQuiz(); return; }
+      addMessage(`Question ${currentQ + 1}/5 :<br><strong>${quiz[userLevel][currentQ].q}</strong>`, "bot");
+    }
+
+    function checkQuizAnswer(answer) {
+      const correct = quiz[userLevel][currentQ].a.toLowerCase();
+      const userAnswer = answer.trim().toLowerCase();
+
+      if (userAnswer === correct) {
+        quizScore++; 
+        sounds.correct(); 
+        addMessage("Parfait ! +3 étoiles Sparkles", "bot"); 
+        score += 3;
+      } else {
+        sounds.wrong(); 
+        addMessage(`Presque ! C'était : <strong>${correct}</strong> Courage`, "bot");
+      }
+      updateScore(); 
+      currentQ++;
+      setTimeout(askQuizQuestion, 2300);
+    }
+
+    function endQuiz() {
+      inQuiz = false;
+      const percent = Math.round((quizScore / 5) * 100);
+      let medaille = percent >= 80 ? "Or Gold Medal" : percent >= 60 ? "Argent Silver Medal" : "Bronze Bronze Medal";
+      sounds.win();
+      addMessage(`Quiz terminé ! ${quizScore}/5 Trophy<br>Médaille < 100 % ! Médaille <strong>${medaille}</strong> ! Party Popper`, "bot");
+
+      setTimeout(() => {
+        createQuizButton("Recommencer Book", () => location.reload());
+      }, 1800);
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const text = userInput.value.trim();
+      if (!text) return;
+      addMessage(text, "user"); 
+      userInput.value = "";
+
+      if (!userLevel) {
+        const level = parseInt(text);
+        if ([1,2,3,4,5].includes(level)) {
+          userLevel = level;
+          addMessage(`Super ! Niveau <strong>${level}</strong> activé ! Book`, "bot");
+          setTimeout(startCours, 1000);
+        } else {
+          addMessage("Choisis 1, 2, 3, 4 ou <strong>5</strong> ?", "bot");
+        }
+      } else if (inQuiz) {
+        checkQuizAnswer(text);
+      }
+    });
+
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    // Démarrage
+    setTimeout(() => {
+      sounds.start.play();
+      addMessage("Salut petit grammairien ! Wizard<br>Choisis ton niveau : <strong>1, 2, 3, 4 ou 5</strong> ?", "bot");
+    }, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OrthoMagiK - Orthographe Française</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Comic Neue', cursive;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      animation: bgPulse 12s infinite alternate;
+    }
+    @keyframes bgPulse {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .container {
+      width: 90%; max-width: 500px; margin: 20px auto;
+      background: white; border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      overflow: hidden;
+      animation: floatIn 1.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    @keyframes floatIn {
+      0% { transform: translateY(80px); opacity: 0; }
+      60% { transform: translateY(-12px); }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .header {
+      background: linear-gradient(45deg, #ff6b6b, #feca57);
+      color: white; text-align: center; padding: 22px;
+      position: relative;
+    }
+    .header h1 {
+      font-size: 1.9em; text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+      animation: titleGlow 2.5s infinite alternate;
+    }
+    @keyframes titleGlow {
+      0% { text-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+      100% { text-shadow: 0 3px 18px rgba(255,255,255,0.7); }
+    }
+
+    .stars {
+      position: absolute; top: 12px; right: 18px; font-size: 1.6em;
+      animation: twinkle 1.8s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.3) rotate(12deg); opacity: 1; }
+    }
+
+    .chat-box {
+      height: 400px; padding: 20px; overflow-y: auto;
+      background: #f8f9fa; display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      padding: 14px 20px; border-radius: 22px; max-width: 78%;
+      line-height: 1.6; word-wrap: break-word;
+      animation: msgPop 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      white-space: pre-wrap;
+    }
+    @keyframes msgPop {
+      0% { transform: scale(0.3) translateY(30px); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .bot { background: #fff3e0; align-self: flex-start; border-bottom-left-radius: 6px; color: #e65100; }
+    .user { background: #e3f2fd; align-self: flex-end; border-bottom-right-radius: 6px; color: #1565c0; }
+
+    .input-area {
+      display: flex; padding: 16px; background: white; border-top: 1px solid #eee; gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #userInput {
+      flex: 1; max-width: 320px; padding: 14px 20px; border: 2.5px solid #ff6b6b;
+      border-radius: 28px; font-size: 1.05em; outline: none;
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      text-align: center;
+    }
+    #userInput:focus {
+      border-color: #feca57; box-shadow: 0 0 18px rgba(254,202,87,0.45); transform: scale(1.02);
+    }
+
+    /* BOUTON FLEUR SVG */
+    #sendBtn {
+      background: linear-gradient(45deg, #ff6b6b, #feca57);
+      border: none;
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(255,107,107,0.45);
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    #sendBtn svg {
+      width: 32px; height: 32px;
+      fill: white;
+      transition: transform 0.3s ease;
+    }
+
+    #sendBtn:hover svg {
+      transform: scale(1.2) rotate(15deg);
+    }
+
+    #sendBtn::before {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 0; height: 0; background: rgba(255,255,255,0.4);
+      border-radius: 50%; transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    #sendBtn:active::before {
+      width: 300px; height: 300px;
+    }
+
+    #sendBtn:hover {
+      background: linear-gradient(45deg, #feca57, #ffb74d);
+      transform: translateY(-5px) scale(1.15);
+      box-shadow: 0 14px 30px rgba(254,202,87,0.6);
+    }
+
+    .score {
+      position: absolute; top: 82px; right: 22px;
+      background: #ff9800; color: white; padding: 9px 16px;
+      border-radius: 22px; font-weight: bold; font-size: 1em;
+      box-shadow: 0 4px 12px rgba(255,152,0,0.4);
+      animation: scorePulse 2.2s infinite;
+    }
+    @keyframes scorePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .quiz-btn {
+      background: linear-gradient(45deg, #e91e63, #ff4081);
+      color: white;
+      border: none;
+      padding: 17px 34px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border-radius: 38px;
+      cursor: pointer;
+      align-self: center;
+      margin: 22px auto;
+      min-width: 260px;
+      width: 80%;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 9px 24px rgba(233,30,99,0.55);
+      transition: all 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+      animation: btnPulse 2s infinite;
+      will-change: transform;
+      user-select: none;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .quiz-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: rgba(255,255,255,0.3);
+      transform: skewX(-22deg);
+      transition: left 0.7s ease;
+      z-index: 0;
+    }
+
+    .quiz-btn span {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      text-align: center;
+    }
+
+    .quiz-btn:hover::before {
+      left: 100%;
+    }
+
+    .quiz-btn:hover {
+      transform: translateY(-7px) scale(1.12);
+      box-shadow: 0 18px 36px rgba(233,30,99,0.7);
+    }
+
+    .quiz-btn:active {
+      transform: translateY(-3px) scale(1.06);
+      transition: transform 0.15s;
+    }
+
+    .quiz-btn.clicked {
+      animation: clickBounce 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    @keyframes clickBounce {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.18); }
+      70% { transform: translateY(3px) scale(0.94); }
+      100% { transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>OrthoMagiK</h1>
+      <div class="stars">Sparkles</div>
+      <div class="score" id="score">0 étoile</div>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Écris ici..." autocomplete="off" />
+      <button id="sendBtn">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- SONS -->
+  <audio id="soundStart" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjV..."></audio>
+  <audio id="soundCorrect" src="data:audio/wav;base64,UklGRiQCAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0..."></audio>
+  <audio id="soundWrong" src="data:audio/wav;base64,UklGRhQBAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0..."></audio>
+  <audio id="soundWin" src="data:audio/wav;base64,UklGRpQFAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0..."></audio>
+
+  <script>
+    const sounds = {
+      start: document.getElementById('soundStart'),
+      correct: () => { const s = document.getElementById('soundCorrect'); s.currentTime = 0; s.play(); },
+      wrong: () => { const s = document.getElementById('soundWrong'); s.currentTime = 0; s.play(); },
+      win: () => { const s = document.getElementById('soundWin'); s.currentTime = 0; s.play(); }
+    };
+
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const scoreDisplay = document.getElementById('score');
+
+    let userLevel = null;
+    let score = 0;
+    let inQuiz = false;
+    let currentQ = 0;
+    let quizScore = 0;
+
+    const cours = {
+      1: [
+        "Niveau 1 : Les homophones (a/à, ou/où, on/ont)",
+        "Exemple : <strong>J’ai</strong> un chat → <strong>à</strong> la maison"
+      ],
+      2: [
+        "Niveau 2 : Accords sujet-verbe",
+        "Exemple : <strong>Les enfants</strong> <strong>jouent</strong> dans le parc"
+      ],
+      3: [
+        "Niveau 3 : Participe passé avec avoir",
+        "Exemple : Les fleurs que j’<strong>ai</strong> <strong>cueillies</strong>"
+      ],
+      4: [
+        "Niveau 4 : c/ç, s/ss, t/tion",
+        "Exemple : <strong>Façade</strong>, <strong>poisson</strong>, <strong>nation</strong>"
+      ],
+      5: [
+        "Niveau 5 : Subjonctif – orthographe avancée",
+        "Exemple : <strong>Il faut que je</strong> <strong>fasse</strong> attention",
+        "Verbes irréguliers : <strong>sois, aies, fasses, ailles, veuilles</strong>"
+      ]
+    };
+
+    const quiz = {
+      1: [
+        {q: "J’ai un cadeau ___ donner", a: "à"},
+        {q: "___ est ton livre ?", a: "où"},
+        {q: "Nous ___ fini le travail", a: "avons"},
+        {q: "___ chien aboie", a: "le"},
+        {q: "Il ___ mal à la tête", a: "a"}
+      ],
+      2: [
+        {q: "Les filles ___ (danser)", a: "dansent"},
+        {q: "Mon frère et moi ___ (lire)", a: "lisons"},
+        {q: "Tu ___ (manger) bien", a: "manges"},
+        {q: "Les oiseaux ___ (chanter)", a: "chantent"},
+        {q: "Elle ___ (sourire)", a: "sourit"}
+      ],
+      3: [
+        {q: "Les lettres que j’___ ___ (recevoir)", a: "ai reçues"},
+        {q: "Les gâteaux qu’elle ___ ___ (faire)", a: "a faits"},
+        {q: "Les livres que nous ___ ___ (lire)", a: "avons lus"},
+        {q: "La chanson qu’il ___ ___ (chanter)", a: "a chantée"},
+        {q: "Les fleurs que tu ___ ___ (cueillir)", a: "as cueillies"}
+      ],
+      4: [
+        {q: "La ___ade du bâtiment", a: "faç"},
+        {q: "Un ___on rouge", a: "poiss"},
+        {q: "La ___ion française", a: "na"},
+        {q: "Une ___sion importante", a: "ses"},
+        {q: "Un ___é au bord de l’eau", a: "ca"}
+      ],
+      5: [
+        {q: "Il faut que tu ___ (être) sage", a: "sois"},
+        {q: "Je veux que nous ___ (finir) vite", a: "finissions"},
+        {q: "Avant que tu ___ (partir)", a: "partes"},
+        {q: "Il est nécessaire que je ___ (faire)", a: "fasse"},
+        {q: "Je crains que vous ___ (venir) en retard", a: "veniez"}
+      ]
+    };
+
+    function addMessage(text, type = "bot") {
+      const msg = document.createElement('div');
+      msg.className = `message ${type}`;
+      msg.innerHTML = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function updateScore() {
+      scoreDisplay.textContent = `${score} étoile${score > 1 ? 's' : ''}`;
+    }
+
+    function createQuizButton(text, callback) {
+      const btn = document.createElement('button');
+      btn.className = "quiz-btn";
+      btn.innerHTML = `<span>${text}</span>`;
+
+      btn.onclick = () => {
+        btn.classList.add('clicked');
+        sounds.correct();
+        setTimeout(() => {
+          btn.remove();
+          callback();
+        }, 600);
+      };
+
+      chatBox.appendChild(btn);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function startCours() {
+      sounds.start.play();
+      addMessage(`Maîtrisons l’<strong>orthographe niveau ${userLevel}</strong> ! Pen`, "bot");
+      cours[userLevel].forEach((line, i) => {
+        setTimeout(() => addMessage(line, "bot"), i * 2300);
+      });
+
+      setTimeout(() => {
+        createQuizButton("Lancer le Quiz ! Trophy", startQuiz);
+      }, cours[userLevel].length * 2300 + 1400);
+    }
+
+    function startQuiz() {
+      inQuiz = true; currentQ = 0; quizScore = 0;
+      addMessage("Quiz Orthographe ! 5 questions Sparkles", "bot");
+      setTimeout(askQuizQuestion, 1600);
+    }
+
+    function askQuizQuestion() {
+      if (currentQ >= 5) { endQuiz(); return; }
+      addMessage(`Question ${currentQ + 1}/5 :<br><strong>${quiz[userLevel][currentQ].q}</strong>`, "bot");
+    }
+
+    function checkQuizAnswer(answer) {
+      const correct = quiz[userLevel][currentQ].a.toLowerCase();
+      const userAnswer = answer.trim().toLowerCase();
+
+      if (userAnswer === correct) {
+        quizScore++; 
+        sounds.correct(); 
+        addMessage("Parfait ! +3 étoiles Sparkles", "bot"); 
+        score += 3;
+      } else {
+        sounds.wrong(); 
+        addMessage(`Presque ! C'était : <strong>${correct}</strong> Courage`, "bot");
+      }
+      updateScore(); 
+      currentQ++;
+      setTimeout(askQuizQuestion, 2300);
+    }
+
+    function endQuiz() {
+      inQuiz = false;
+      const percent = Math.round((quizScore / 5) * 100);
+      let medaille = percent >= 80 ? "Or Gold Medal" : percent >= 60 ? "Argent Silver Medal" : "Bronze Bronze Medal";
+      sounds.win();
+      addMessage(`Quiz terminé ! ${quizScore}/5 Trophy<br>Médaille <strong>${medaille}</strong> ! Party Popper`, "bot");
+
+      setTimeout(() => {
+        createQuizButton("Recommencer Pen", () => location.reload());
+      }, 1800);
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const text = userInput.value.trim();
+      if (!text) return;
+      addMessage(text, "user"); 
+      userInput.value = "";
+
+      if (!userLevel) {
+        const level = parseInt(text);
+        if ([1,2,3,4,5].includes(level)) {
+          userLevel = level;
+          addMessage(`Super ! Niveau <strong>${level}</strong> activé ! Pen`, "bot");
+          setTimeout(startCours, 1000);
+        } else {
+          addMessage("Choisis 1, 2, 3, 4 ou <strong>5</strong> ?", "bot");
+        }
+      } else if (inQuiz) {
+        checkQuizAnswer(text);
+      }
+    });
+
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    // Démarrage
+    setTimeout(() => {
+      sounds.start.play();
+      addMessage("Salut petit correcteur ! Wizard<br>Choisis ton niveau : <strong>1, 2, 3, 4 ou 5</strong> ?", "bot");
+    }, 1000);
+  </script>
+</body>
+</html>
